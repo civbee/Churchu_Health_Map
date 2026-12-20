@@ -1,0 +1,88 @@
+
+============================================================
+VILLAGE POLYGONS: churchu_village_boundaries.geojson
+============================================================
+Feature count   : 41
+CRS             : EPSG:4326
+Geometry types  : {'Polygon': np.int64(41)}
+Fields          : ['OBJECTID', 'pc11_s_id', 'pc11_d_id', 'pc11_sd_id', 'pc11_tv_id', 'tv_name', 'mdds_og', 'Shape_Length', 'Shape_Area']
+Empty geometries: 0
+Invalid geoms   : 0
+Bounds (x/y min,max): [85.364281, 23.794532, 85.649941, 23.964177]
+Expected count: 41
+Duplicate pc11_tv_id: 0
+Missing tv_name    : 0
+Duplicate tv_name  : 0
+pc11_s_id unique values: ['20']
+pc11_d_id unique values: ['360']
+pc11_sd_id unique values: ['02658']
+Overlapping polygon pairs (>1 m2): 0
+Total polygon area (km2): 226.56
+
+============================================================
+VILLAGE POINTS: churchu_village_points.geojson
+============================================================
+Feature count   : 41
+CRS             : EPSG:4326
+Geometry types  : {'Point': np.int64(41)}
+Fields          : ['OBJECTID', 'pc11_s_id', 'pc11_d_id', 'pc11_sd_id', 'pc11_tv_id', 'tv_name', 'mdds_og', 'ORIG_FID']
+Empty geometries: 0
+Invalid geoms   : 0
+Bounds (x/y min,max): [85.384665, 23.808114, 85.596636, 23.943543]
+Expected count: 41
+Codes in points but not polygons: []
+Codes in polygons but not points: []
+Points NOT inside their own polygon: none
+
+============================================================
+BLOCK BOUNDARY: churchu_block_boundary.geojson
+============================================================
+Feature count   : 1
+CRS             : EPSG:4326
+Geometry types  : {'Polygon': np.int64(1)}
+Fields          : ['OBJECTID', 'Shape_Length', 'Shape_Area']
+Empty geometries: 0
+Invalid geoms   : 0
+Bounds (x/y min,max): [85.36735, 23.793754, 85.594898, 23.955858]
+Block area (km2)          : 201.31
+Village-union area (km2)  : 226.56
+Village area outside block (km2): 28.998
+Block area not in villages (km2): 3.743
+
+============================================================
+FACILITIES: facilities.csv
+============================================================
+Rows: 10 (expected 10)
+By type: {'HWC': np.int64(6), 'PHC': np.int64(3), 'CHC': np.int64(1)} (expected CHC 1, PHC 3, HWC 6)
+Duplicate names : 0
+Duplicate coords: 0
+Status values   : ['unverified_working']
+  CHC Churchu      inside block: True 
+  PHC Charhi       inside block: True 
+  PHC Ango         inside block: True 
+  PHC Jarwa        inside block: True 
+  HWC Lara         inside block: True 
+  HWC Chichikala   inside block: True 
+  HWC Oriya        inside block: True 
+  HWC Kajari       inside block: True 
+  HWC Bansadih     inside block: True 
+  HWC Hendegarha   inside block: True 
+
+============================================================
+ROADS
+============================================================
+
+============================================================
+ROAD LAYER: churchu_roads_final.geojson
+============================================================
+Feature count   : 848
+CRS             : EPSG:4326
+Geometry types  : {'LineString': np.int64(845), 'MultiLineString': np.int64(3)}
+Fields          : ['OBJECTID', 'osm_id', 'name', 'highway', 'waterway', 'aerialway', 'barrier', 'man_made', 'railway', 'z_order', 'other_tags', 'Shape_Length']
+Empty geometries: 0
+Invalid geoms   : 0
+Bounds (x/y min,max): [85.373175, 23.79602, 85.593965, 23.949778]
+Total length (km): 402.3
+Segments shorter than 1 m: 0
+
+DONE. Nothing in data_raw/ was modified.

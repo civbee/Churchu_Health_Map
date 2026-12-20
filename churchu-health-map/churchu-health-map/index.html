@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Churchu Block | Healthcare Accessibility Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<header><button id="tg" aria-label="Toggle panel">&#9776;</button>
+<div><h1>Churchu Block, Hazaribagh: Healthcare Accessibility</h1>
+<p>Exploratory straight-line distances | working facility coordinates, unverified</p></div></header>
+<main>
+<aside id="sb">
+<section><label>Search village or facility<input id="q" list="dl" placeholder="Type a name"></label><datalist id="dl"></datalist></section>
+<section><h2>Analysis</h2>
+<div class="seg" id="mode"><button data-m="fac" class="on">Facility &rarr; villages</button><button data-m="vil">Village &rarr; facilities</button><button data-m="near">Nearest facility</button></div>
+<label>Health facility<select id="sf"></select></label>
+<label>Village / town<select id="sv"></select></label>
+<label>Facility type<select id="cat"><option value="ALL">All facilities</option><option>CHC</option><option>PHC</option><option>HWC</option></select></label>
+<div class="row"><label>Band 1 (km)<input type="number" id="e0" value="5" min="0.5" step="0.5"></label><label>Band 2<input type="number" id="e1" value="10" step="0.5"></label><label>Band 3<input type="number" id="e2" value="15" step="0.5"></label></div>
+<div class="row"><label>Show from (km)<input type="number" id="dmin" min="0" step="0.5"></label><label>to (km)<input type="number" id="dmax" min="0" step="0.5"></label></div>
+<p class="n">Bands are exploratory analytical classes, not official standards. Distance is from one representative point, not the whole village.</p></section>
+<section><h2>Summary</h2><div id="cards"></div><div id="leg"></div></section>
+<section><h2>Results</h2><div class="row"><button class="b" id="c1">Download CSV (table)</button><button class="b" id="c2">Nearest-facility CSV</button><button class="b" id="c3">All pairs CSV</button></div>
+<div class="tw"><table id="tb"></table></div></section>
+<section><h2>Layers</h2><div id="ly"></div></section>
+<section><button class="b" id="rs">Reset map</button>
+<details><summary>About, method and data notes</summary><div class="n">
+<p><b>Distances:</b> straight-line geodesic on the WGS 84 ellipsoid, precomputed in Python (pyproj) for all 41 &times; 10 pairs. <b>Road distance:</b> shortest path along OpenStreetMap road vertices, precomputed (NetworkX). Shown only when both the village point and the facility are within 300 m of a road; otherwise &ldquo;Road route unavailable&rdquo;. The short off-road connector is not counted, rivers and terrain are not checked, and the road network is unverified.</p>
+<p><b>Villages:</b> Census 2011 village polygons, Development Data Lab, distributed via AIKosh (CC BY-NC-SA 4.0). Positional errors up to about 1 km may exist. Ango's polygon looks unusually large and is under review. Points are polygon-interior points, not settlement centres.</p>
+<p><b>Block outline:</b> derived by merging the village polygons. Not a certified boundary. The dotted reference line is a user-drawn extract outline.</p>
+<p><b>Facilities:</b> 10 working coordinates, unverified.</p>
+<p><b>Roads:</b> &copy; OpenStreetMap contributors (ODbL); layer shown for context only.</p>
+<p><b>Basemap:</b> &copy; OpenStreetMap contributors.</p>
+<p><b>Credit:</b> GIS mapping and dashboard preparation by Ritesh Kumar for an ICMR-NIRTH multicentric study. No institutional endorsement or official boundary certification is implied. No participant data are included.</p></div></details></section>
+</aside>
+<div id="map"></div>
+<div id="load">Loading data&hellip;</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/distance.js"></script>
+<script src="js/app.js"></script>
+</body></html>

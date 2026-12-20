@@ -1,0 +1,4 @@
+data_raw/*.geojson
+data_raw/*.shp
+__pycache__/
+*.pyc
