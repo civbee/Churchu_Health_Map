@@ -25,7 +25,7 @@
 <section><h2>Layers</h2><div id="ly"></div></section>
 <section><button class="b" id="rs">Reset map</button>
 <details><summary>About, method and data notes</summary><div class="n">
-<p><b>Distances:</b> straight-line geodesic on the WGS 84 ellipsoid, precomputed in Python (pyproj) for all 41 &times; 10 pairs. <b>Road distance:</b> shortest path along OpenStreetMap road vertices, precomputed (NetworkX). Shown only when both the village point and the facility are within 300 m of a road; otherwise &ldquo;Road route unavailable&rdquo;. The short off-road connector is not counted, rivers and terrain are not checked, and the road network is unverified.</p>
+<p><b>Distances:</b> straight-line geodesic on the WGS 84 ellipsoid, precomputed in Python (pyproj) for all 41 &times; 10 pairs. <b>Road distance:</b> shortest path along OpenStreetMap road vertices, precomputed (NetworkX). Shown only when both the village point and the facility are within 300 m of a road; otherwise &ldquo;Road route unavailable&rdquo;. When both road distance and a route exist, the route is drawn on the map (teal; dotted ends are the short off-road connectors). The connector is not counted in the road km, rivers and terrain are not checked, and the road network is unverified.</p>
 <p><b>Villages:</b> Census 2011 village polygons, Development Data Lab, distributed via AIKosh (CC BY-NC-SA 4.0). Positional errors up to about 1 km may exist. Ango's polygon looks unusually large and is under review. Points are polygon-interior points, not settlement centres.</p>
 <p><b>Block outline:</b> derived by merging the village polygons. Not a certified boundary. The dotted reference line is a user-drawn extract outline.</p>
 <p><b>Facilities:</b> 10 working coordinates, unverified.</p>

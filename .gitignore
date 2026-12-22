@@ -1,5 +1,5 @@
-﻿*_2.*
-*.zip
+data_raw/*.geojson
+data_raw/*.shp
 __pycache__/
-.DS_Store
-Thumbs.db
+*.pyc
+data_backup_before_export/

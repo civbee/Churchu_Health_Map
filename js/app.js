@@ -1,8 +1,8 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),TC={CHC:'#DC2626',PHC:'#2563EB',HWC:'#16A34A'},BC=['#0D9488','#84CC16','#F59E0B','#DC2626'];
-const S={mode:'fac',fac:null,vil:null,cat:'ALL',e:[5,10,15],min:null,max:null,rows:[],k:'d',asc:true};
+const S={showRoute:true,mode:'fac',fac:null,vil:null,cat:'ALL',e:[5,10,15],min:null,max:null,rows:[],k:'d',asc:true};
 const NOTE='exploratory distance band',rk=(v,f)=>{const k=Dist.road(v.i,f.i);return k===null?'Road route unavailable':k.toFixed(2)};
-let map,V,F,vm=[],fm=[],L_={},line;
+let map,V,F,vm=[],fm=[],L_={},line,routeL,cur=[null,null],RC={};
 const j=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' ('+r.status+')');return r.json()});
 Promise.all([j('data/distances.json'),j('data/villages.geojson'),j('data/churchu_boundary_derived.geojson'),j('data/bbbike_reference_outline.geojson'),j('data/road_distances.json').catch(()=>null)])
 .then(init).catch(e=>{$('load').innerHTML='<div><b>Could not load data.</b><br>'+e.message+'<br>Serve the folder with a web server (python -m http.server), do not open index.html by double-click.</div>'});
@@ -25,9 +25,9 @@ function init([d,vp,bl,rf,rd]){Dist.load(d);Dist.setRoad(rd);V=Dist.V;F=Dist.F;
  layerUI();wire();render();$('load').remove()}
 
 function icon(f,sel){return L.divIcon({className:'',html:`<div class="fm ${f.type}${sel?' sel':''}"></div>`,iconSize:[18,18],iconAnchor:[9,9]})}
-function layerUI(){const items=[['block','Block outline (derived, not certified)'],['ref','Reference outline (user-drawn)'],['vpoly','Village polygons'],['vpts','Village points'],['lab','Village names'],['CHC','CHC'],['PHC','PHC'],['HWC','HWC'],['roads','Roads (OpenStreetMap, context only)']];
- $('ly').innerHTML=items.map(([k,t])=>`<label><input type="checkbox" data-l="${k}" ${['block','vpoly','vpts','lab','CHC','PHC','HWC'].includes(k)?'checked':''}>${t}</label>`).join('')+'<p class="n">Rivers and water bodies: no validated data loaded yet.</p>';
- $('ly').onchange=e=>{const k=e.target.dataset.l,on=e.target.checked;if(k==='lab'){map.getContainer().classList.toggle('nl',!on);return}
+function layerUI(){const items=[['block','Block outline (derived, not certified)'],['ref','Reference outline (user-drawn)'],['vpoly','Village polygons'],['vpts','Village points'],['lab','Village names'],['CHC','CHC'],['PHC','PHC'],['HWC','HWC'],['route','Road route of selected pair'],['roads','Roads (OpenStreetMap, context only)']];
+ $('ly').innerHTML=items.map(([k,t])=>`<label><input type="checkbox" data-l="${k}" ${['block','vpoly','vpts','lab','CHC','PHC','HWC','route'].includes(k)?'checked':''}>${t}</label>`).join('')+'<p class="n">Rivers and water bodies: no validated data loaded yet.</p>';
+ $('ly').onchange=e=>{const k=e.target.dataset.l,on=e.target.checked;if(k==='lab'){map.getContainer().classList.toggle('nl',!on);return}if(k==='route'){S.showRoute=on;pair();return}
   if(k==='roads'&&on&&!L_.roads.getLayers().length){j('data/roads_clean.geojson').then(g=>{L_.roads.addLayer(L.geoJSON(g,{renderer:L.canvas(),style:f=>({color:/trunk|tertiary/.test(f.properties.highway)?'#B45309':'#9CA3AF',weight:/trunk|tertiary/.test(f.properties.highway)?2:1,opacity:.8})}).bindPopup('OpenStreetMap road. Network not yet validated.'))}).catch(x=>alert('Roads failed to load: '+x.message))}
   on?L_[k].addTo(map):map.removeLayer(L_[k])}}
 function wire(){
@@ -60,10 +60,15 @@ function render(){
   m.setStyle({fillColor:col,radius:v.i===S.vil?9:6,color:v.i===S.vil?'#111':'#fff',weight:v.i===S.vil?3:1.5,fillOpacity:(S.mode==='vil'||r)?.95:.35})});
  F.forEach(f=>fm[f.i].setIcon(icon(f,f.i===S.fac)));
  pair();cards(bands);table()}
-function pair(){if(line){map.removeLayer(line);line=null}let v=S.vil,f=S.fac,d;if(v===null)return;
+function pair(){if(line){map.removeLayer(line);line=null}if(routeL){map.removeLayer(routeL);routeL=null}cur=[null,null];let v=S.vil,f=S.fac,d;if(v===null)return;
  if(S.mode==='near'){const n=Dist.nearest(v,S.cat);f=n.f.i;d=n.d}else if(f===null)return;else d=Dist.km(v,f);
  line=L.polyline([[V[v].lat,V[v].lon],[F[f].lat,F[f].lon]],{color:'#1E3A5F',weight:3,dashArray:'6 6'}).addTo(map)
-  .bindTooltip(`${V[v].name} \u2194 ${F[f].name}: ${d.toFixed(2)} km straight line; road: ${rk(V[v],F[f])}`,{permanent:true,className:'pl',direction:'center'})}
+  .bindTooltip(`${V[v].name} \u2194 ${F[f].name}<br>Straight: ${d.toFixed(2)} km | Road: ${(Dist.road(v,f)!=null?Dist.road(v,f).toFixed(2)+' km':rk(V[v],F[f])||'unavailable')}`,{permanent:true,className:'pl',direction:'center'});cur=[v,f];drawRoute(v,f)}
+function drawRoute(v,f){if(!S.showRoute||Dist.road(v,f)===null)return;
+ (RC[f]||(RC[f]=j('data/routes/f'+f+'.json').catch(()=>({})))).then(R=>{const p=R[v];if(!p||cur[0]!==v||cur[1]!==f)return;if(routeL)map.removeLayer(routeL);
+  routeL=L.layerGroup([L.polyline(p,{color:'#0D9488',weight:5,opacity:.9}).bindTooltip('Road route: '+Dist.road(v,f).toFixed(2)+' km (OpenStreetMap roads, unverified)'),
+   L.polyline([[V[v].lat,V[v].lon],p[0]],{color:'#0D9488',weight:2,dashArray:'3 5'}),L.polyline([p[p.length-1],[F[f].lat,F[f].lon]],{color:'#0D9488',weight:2,dashArray:'3 5'})]).addTo(map)})}
+
 function cards(b){const n=t=>F.filter(f=>f.type===t).length,r=S.rows,w=[];
  const mean=r.length?(r.reduce((s,x)=>s+x.d,0)/r.length):null,mx=r.length?r.reduce((a,x)=>x.d>a.d?x:a,r[0]):null;
  const nm=x=>x?(S.mode==='vil'?x.f.name:x.v.name):'';

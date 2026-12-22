@@ -7,7 +7,7 @@ No institutional endorsement or official boundary certification is implied. No p
 
 ## Method (short)
 - **Straight-line distance:** geodesic on the WGS 84 ellipsoid (pyproj), precomputed for all 41 x 10 pairs (`data/distances.json`). Cross-checked against UTM 45N planar distances (max difference 2.8 m).
-- **Road distance:** shortest path along OpenStreetMap road vertices (`scripts/05_road_distances.py`). Roads join only where they share a vertex. A route is shown only if the village point and the facility are each within 300 m of a road and a path exists; otherwise the dashboard shows "Road route unavailable". The connector from point to road is not counted. Rivers and terrain are not checked. Result: 261 of 410 pairs have a road route; 12 villages have none (snap gap above 300 m) and HWC Hendegarha has none (311 m from nearest road).
+- **Road distance and route:** shortest path along OpenStreetMap road vertices (`scripts/export_road_routes.py`). Each village and facility is snapped to the nearest point on the nearest road. The selected pair's route is drawn on the map (teal line; dotted lines are the short off-road connectors). Roads join only where they share a vertex, so nothing is connected across rivers or open ground. A route is shown only if the village point and the facility are each within 300 m of a road and a path exists; otherwise the dashboard shows "Road route unavailable". The connector from point to road is not counted. Rivers and terrain are not checked. Result: 261 of 410 pairs have a road route; 12 villages have none (snap gap above 300 m) and HWC Hendegarha has none (311 m from nearest road).
 - **Bands** (0-5, >5-10, >10-15, >15 km) are exploratory analytical classes, not official standards.
 
 ## Data limitations
@@ -23,7 +23,8 @@ No institutional endorsement or official boundary certification is implied. No p
 index.html  css/style.css  js/app.js  js/distance.js
 data/            files the website loads
 data_raw/        facilities.csv and validation reports (original GIS exports stay on your PC, not uploaded)
-scripts/         01 facilities geojson, 02 inspect, 03 validate and clean, 04 straight-line, 05 road distances
+data/routes/     f0.json to f9.json, route lines per facility (loaded only when needed)
+scripts/         01 facilities geojson, 02 inspect, 03 validate and clean, 04 straight-line, export_road_routes.py (road distances, routes, CSV)
 ```
 
 ## Export layers from ArcGIS Pro
@@ -32,7 +33,7 @@ Geoprocessing pane > **Features To JSON**: tick *Output to GeoJSON* and *Project
 
 ## Run locally (Windows PowerShell, in the project folder)
 ```
-pip install geopandas networkx
+pip install networkx
 python -m http.server 8000
 ```
 Open http://localhost:8000. Double-clicking index.html will not work (browser blocks data files).
@@ -41,7 +42,7 @@ Open http://localhost:8000. Double-clicking index.html will not work (browser bl
 ```
 python scripts\03_validate_and_clean.py
 python scripts\04_compute_distances.py
-python scripts\05_road_distances.py
+python scripts\export_road_routes.py
 git add . ; git commit -m "Update data" ; git push
 ```
 Edit `data_raw/facilities.csv` first and run `python scripts\01_make_facilities_geojson.py` if facilities change.
@@ -65,7 +66,7 @@ git push -u origin main
 - 404 after enabling Pages: wait 2 minutes, confirm branch `main` and root folder.
 - Old data after update: hard refresh with Ctrl+F5.
 - `ModuleNotFoundError`: run `pip install geopandas networkx`.
-- Road layer slow on phones: it loads only when ticked.
+- Road layer slow on phones: it loads only when ticked. Route lines load per facility, about 0.4 MB each.
 - Basemap grey: needs internet; OSM tile usage policy applies to heavy traffic.
 
 ## Licences and credits
